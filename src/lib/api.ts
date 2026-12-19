@@ -84,7 +84,7 @@ export interface MatchPlayer {
   enemy_heal: number | null;
 }
 
-export interface MatchEvent {
+interface MatchEvent {
   id: number;
   event_time: string;
   actor_uuid: string | null;
@@ -94,7 +94,7 @@ export interface MatchEvent {
   weapon: string | null;
 }
 
-interface MatchDetail extends MatchSummary {
+export interface MatchDetail extends MatchSummary {
   team1_players: MatchPlayer[];
   team2_players: MatchPlayer[];
   events: MatchEvent[];
@@ -192,14 +192,39 @@ function formatShortDate(iso: string, locale: string) {
   });
 }
 
+/** "12월 19일": the heading a day's matches are listed under. The year shows once it isn't this one. */
+export function formatDay(iso: string, locale: string) {
+  const d = new Date(iso);
+  const year = (d: Date) => d.toLocaleDateString("en", { timeZone: SEOUL, year: "numeric" });
+  return d.toLocaleDateString(locale, {
+    timeZone: SEOUL,
+    year: year(d) === year(new Date()) ? undefined : "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+export function formatClock(iso: string, locale: string) {
+  return new Date(iso).toLocaleTimeString(dateLocale(locale), {
+    timeZone: SEOUL,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** "01:12": how far into a match something happened. */
+export function formatElapsed(fromIso: string, toIso: string) {
+  const sec = Math.max(0, Math.floor((Date.parse(toIso) - Date.parse(fromIso)) / 1000)) || 0;
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+}
+
 export function formatTimeRange(startIso: string, endIso: string, pageLocale: string) {
   const locale = dateLocale(pageLocale);
   const start = new Date(startIso);
   const end = new Date(endIso);
   const day = (d: Date) => d.toLocaleDateString(locale, { timeZone: SEOUL });
-  const time = (d: Date) =>
-    d.toLocaleTimeString(locale, { timeZone: SEOUL, hour: "2-digit", minute: "2-digit" });
-  const endLabel = day(start) === day(end) ? time(end) : formatShortDate(endIso, locale);
+  const endLabel =
+    day(start) === day(end) ? formatClock(endIso, pageLocale) : formatShortDate(endIso, locale);
   return `${formatShortDate(startIso, locale)} – ${endLabel}`;
 }
 

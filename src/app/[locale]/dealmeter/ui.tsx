@@ -1,25 +1,20 @@
 import { useLocale, useTranslations } from "next-intl";
-import { Children, Fragment, type ComponentProps, type ReactNode } from "react";
-import { ArrowLeft, Trophy, type LucideIcon } from "lucide-react";
+import { type ComponentProps, type ReactNode } from "react";
+import { ArrowLeft, ChevronRight, Trophy, type LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import {
   getWinners,
-  formatTimeRange,
+  formatClock,
+  formatDuration,
   type MatchSummary,
   type MatchSession,
   type SessionKey,
 } from "@/lib/api";
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 15;
 
 export function Page({ children }: { children: ReactNode }) {
   return <main className="page-frame pt-8 sm:pt-10 pb-4 sm:pb-6">{children}</main>;
-}
-
-export function CardGrid({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">{children}</div>
-  );
 }
 
 interface Origin {
@@ -99,225 +94,286 @@ export function StatusMessage(props: ComponentProps<typeof StatusBody>) {
   );
 }
 
+export const PANEL = "bg-zinc-900 border border-zinc-800 rounded-xl";
+
 // A draw keeps both sides at zinc-300 so neither looks like the loser.
-export const resultTone = (won: boolean, draw: boolean) =>
+const resultTone = (won: boolean, draw: boolean) =>
   draw ? "text-zinc-300" : won ? "text-white" : "text-muted";
 
-export function MetaRow({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:gap-2.5 text-muted text-xs sm:text-sm tabular-nums tracking-wider mb-5 sm:mb-8">
-      {Children.toArray(children).map((item, i) => (
-        <Fragment key={i}>
-          {i > 0 && (
-            <span className="hidden sm:inline text-zinc-800" aria-hidden>
-              |
-            </span>
-          )}
-          {item}
-        </Fragment>
-      ))}
-    </div>
-  );
+const scoreTone = (won: boolean, draw: boolean, accent: string) =>
+  won || draw ? accent : "text-muted";
+
+/** One team's end of a scoreboard. */
+interface Side {
+  name: string;
+  score: number;
+  won: boolean;
 }
 
-export function MetaItem({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: LucideIcon;
-  title?: string;
-  children: ReactNode;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5 max-w-full" title={title}>
-      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-      {children}
-    </span>
-  );
+/** A match's two sides; `leftTeam` goes first, so a series reads down one column per team. */
+export function sidesOf(match: MatchSummary, leftTeam?: string): [Side, Side] {
+  const { team1Won, team2Won } = getWinners(match);
+  const sides: [Side, Side] = [
+    { name: match.team1_name, score: match.team1_kills, won: team1Won },
+    { name: match.team2_name, score: match.team2_kills, won: team2Won },
+  ];
+  if (leftTeam && match.team2_name.toLowerCase() === leftTeam.toLowerCase()) sides.reverse();
+  return sides;
 }
 
-export function WinnerMark({
-  label,
-  hero,
-  flip,
-}: {
-  label: string;
-  hero?: boolean;
-  flip?: boolean;
-}) {
+export function sessionSides(session: MatchSession): [Side, Side] {
+  const [a, b] = [session.team_a_wins, session.team_b_wins];
+  return [
+    { name: session.team_a, score: a, won: a > b },
+    { name: session.team_b, score: b, won: b > a },
+  ];
+}
+
+export function WinnerMark({ hero }: { hero?: boolean }) {
+  const t = useTranslations("dealmeter");
   return (
     <span
-      className={`shrink-0 inline-flex items-center gap-1 sm:gap-2 font-black uppercase tracking-widest text-win ${
-        hero ? "text-xs sm:text-base" : "text-[10px]"
-      } ${flip ? "flex-row-reverse" : ""}`}
+      className={`shrink-0 inline-flex items-center font-black tracking-widest whitespace-nowrap text-win ${
+        hero ? "gap-1.5 text-[13px]" : "gap-1 text-[11px]"
+      }`}
     >
-      <span className={hero ? undefined : "sr-only"}>{label}</span>
-      <Trophy className={hero ? "w-4 h-4 sm:w-6 sm:h-6" : "w-3.5 h-3.5"} />
+      <span className={hero ? undefined : "sr-only xl:not-sr-only"}>{t("winner")}</span>
+      <Trophy className={hero ? "w-5 h-5" : "w-[15px] h-[15px]"} />
     </span>
   );
 }
 
-function Scoreboard({
-  teamA,
-  teamB,
-  scoreA,
-  scoreB,
-  wonA,
-  wonB,
-  large,
-}: {
-  teamA: string;
-  teamB: string;
-  scoreA: number;
-  scoreB: number;
-  wonA: boolean;
-  wonB: boolean;
-  large?: boolean;
-}) {
+/** The panel that opens a match or series page: a line of facts, then the result. */
+export function Hero({ meta, sides: [a, b] }: { meta: ReactNode; sides: [Side, Side] }) {
   const t = useTranslations("dealmeter");
-  const draw = !wonA && !wonB;
-  const name = (won: boolean) =>
-    `min-w-0 truncate font-semibold ${large ? "text-base sm:text-lg" : "text-sm"} ${resultTone(won, draw)}`;
-  const score = (won: boolean) =>
-    `font-bold tabular-nums leading-none ${large ? "text-4xl sm:text-5xl" : "text-2xl"} ${resultTone(won, draw)}`;
-  const mark = <WinnerMark label={t("winner")} />;
-  // Under 20rem of its own width, one team per row: side by side, a name would get ~50px.
+  const draw = !a.won && !b.won;
+  const name = (s: Side) => `text-lg lg:text-2xl font-bold truncate ${resultTone(s.won, draw)}`;
+  const score = "text-right text-[32px] lg:text-5xl font-black tabular-nums leading-none";
   return (
-    <div className="@container">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 @xs:flex @xs:gap-4">
-        <div className="min-w-0 @xs:flex-1 flex items-center @xs:justify-end gap-2">
-          <span className={name(wonA)}>{teamA}</span>
-          {wonA && mark}
+    <section
+      className={`${PANEL} flex flex-col gap-4.5 sm:gap-5.5 px-4 py-5 sm:px-7 sm:pt-6.5 sm:pb-7 mb-4 sm:mb-5`}
+    >
+      <h1 className="sr-only">
+        {a.name} vs {b.name}
+      </h1>
+      <div className="flex flex-wrap lg:justify-center gap-x-4.5 gap-y-1.5 text-[13px] text-muted tabular-nums">
+        {meta}
+      </div>
+      {/* Below lg, one team per row (name, then score): side by side, the winner's name loses ~80px to the mark. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 lg:flex lg:gap-7">
+        <div className="min-w-0 lg:flex-1 flex max-lg:flex-row-reverse items-center justify-end gap-3">
+          {a.won && <WinnerMark hero />}
+          <span className={name(a)}>{a.name}</span>
         </div>
-        <div className="contents @xs:flex @xs:shrink-0 @xs:items-center @xs:gap-2">
-          <span className={`text-right ${score(wonA)}`}>{scoreA}</span>
+        <div className="contents lg:flex lg:items-baseline lg:gap-4">
+          <span className={`${score} ${scoreTone(a.won, draw, "text-team-1")}`}>{a.score}</span>
+          <span className="hidden lg:inline text-muted text-xl font-bold">:</span>
           <span
-            className={`hidden @xs:inline text-muted font-bold ${large ? "text-2xl" : "text-base"}`}
+            className={`max-lg:row-start-2 max-lg:col-start-2 ${score} ${scoreTone(b.won, draw, "text-team-2")}`}
           >
-            :
-          </span>
-          <span className={`@max-xs:row-start-2 @max-xs:col-start-2 text-right ${score(wonB)}`}>
-            {scoreB}
+            {b.score}
           </span>
         </div>
-        <div className="@max-xs:row-start-2 @max-xs:col-start-1 min-w-0 @xs:flex-1 flex @max-xs:flex-row-reverse @max-xs:justify-end items-center gap-2">
-          {wonB && mark}
-          <span className={name(wonB)}>{teamB}</span>
+        <div className="max-lg:row-start-2 max-lg:col-start-1 min-w-0 lg:flex-1 flex items-center gap-3">
+          <span className={name(b)}>{b.name}</span>
+          {b.won && <WinnerMark hero />}
         </div>
       </div>
       {draw && <span className="sr-only">{t("draw")}</span>}
-    </div>
+    </section>
   );
 }
 
-// `pt-4` reserves the folder-tab space on every card so grid rows stay aligned.
-export function Card({
+function Scoreboard({ sides: [a, b] }: { sides: [Side, Side] }) {
+  const t = useTranslations("dealmeter");
+  const draw = !a.won && !b.won;
+  const name = (s: Side) => `min-w-0 truncate text-[15px] font-semibold ${resultTone(s.won, draw)}`;
+  const mark = <WinnerMark />;
+  return (
+    <span className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
+      <span className="min-w-0 flex items-center justify-end gap-2">
+        {a.won && mark}
+        <span className={name(a)}>{a.name}</span>
+      </span>
+      <span className="flex items-baseline gap-2 text-[22px] font-black leading-none tabular-nums">
+        <span className={scoreTone(a.won, draw, "text-team-1")}>{a.score}</span>
+        <span className="text-[13px] text-muted">:</span>
+        <span className={scoreTone(b.won, draw, "text-team-2")}>{b.score}</span>
+      </span>
+      <span className="min-w-0 flex items-center gap-2">
+        <span className={name(b)}>{b.name}</span>
+        {b.won && mark}
+      </span>
+      {draw && <span className="sr-only">{t("draw")}</span>}
+    </span>
+  );
+}
+
+const CELL = "text-[13px] text-muted tabular-nums whitespace-nowrap";
+
+// One line from lg up. Below it the labels sit on top like a caption and the scoreboard takes its own line.
+function Row({
   href,
-  tab,
-  board,
-  footer,
+  lead,
+  sides,
+  mid,
+  durationMs,
+  startIso,
+  endIso,
+  run,
 }: {
   href: string;
-  tab?: ReactNode;
-  board: ReactNode;
-  footer: ReactNode;
+  lead?: ReactNode;
+  sides: [Side, Side];
+  mid: ReactNode;
+  durationMs: number | string;
+  startIso: string;
+  endIso: string;
+  /** Series score after this game; its row also wears the winner's color on its edge. */
+  run?: string;
 }) {
+  const locale = useLocale();
+  const td = useTranslations("duration");
+  const edge =
+    run === undefined
+      ? ""
+      : `border-l-[3px] ${sides[0].won ? "border-team-1" : sides[1].won ? "border-team-2" : "border-transparent"}`;
   return (
-    <div className="pt-4">
+    <li>
       <Link
         href={href}
-        className="group relative block rounded-xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 hover:border-zinc-700 transition-colors"
+        className={`flex flex-wrap lg:flex-nowrap items-center gap-x-3.5 gap-y-2.5 lg:gap-x-6 px-3.5 py-3.5 lg:px-4.5 hover:bg-white/[0.03] transition-colors ${edge}`}
       >
-        {tab && (
-          <span className="absolute bottom-full translate-y-px left-4 h-4 px-2.5 flex items-center rounded-t-md border-x border-t border-zinc-800 bg-zinc-900 text-xs font-semibold leading-none text-zinc-400 tabular-nums group-hover:border-zinc-700 transition-colors">
-            {tab}
+        <span className="shrink-0 lg:basis-20 max-lg:empty:hidden">{lead}</span>
+        <span className="min-w-0 max-lg:order-1 max-lg:basis-full lg:flex-[1_1_380px]">
+          <Scoreboard sides={sides} />
+        </span>
+        <span className={`min-w-0 lg:flex-[1_1_200px] ${CELL}`}>{mid}</span>
+        <span className={`max-lg:hidden shrink-0 basis-19 text-right ${CELL}`}>
+          {formatDuration(durationMs, td)}
+        </span>
+        <span className={`shrink-0 lg:basis-24 lg:text-right ${CELL}`}>
+          {formatClock(startIso, locale)}
+          <span className="max-lg:hidden"> – {formatClock(endIso, locale)}</span>
+        </span>
+        {run !== undefined && (
+          <span className="shrink-0 max-lg:ml-auto lg:basis-11 text-right text-sm font-bold tabular-nums">
+            {run}
           </span>
         )}
-        {board}
-        <p className="mt-4 pt-3 border-t border-zinc-800/70 text-xs text-muted tabular-nums truncate">
-          {footer}
-        </p>
+        <ChevronRight className="max-lg:hidden shrink-0 w-4 h-4 text-zinc-600" />
       </Link>
-    </div>
+    </li>
   );
 }
 
-export function CardSkeleton() {
-  return (
-    <div className="pt-4 motion-safe:animate-pulse">
-      <div className="@container rounded-xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6">
-        <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 @xs:hidden">
-          <div className="h-4 w-20 bg-zinc-800 rounded" />
-          <div className="h-6 w-5 bg-zinc-800 rounded" />
-          <div className="h-4 w-16 bg-zinc-800 rounded" />
-          <div className="h-6 w-5 bg-zinc-800 rounded" />
-        </div>
-        <div className="hidden @xs:flex items-center gap-4">
-          <div className="flex-1 flex justify-end">
-            <div className="h-4 w-20 bg-zinc-800 rounded" />
-          </div>
-          <div className="h-6 w-14 bg-zinc-800 rounded" />
-          <div className="flex-1">
-            <div className="h-4 w-20 bg-zinc-800 rounded" />
-          </div>
-        </div>
-        <div className="mt-4 pt-3 border-t border-zinc-800/70">
-          <div className="h-3 my-0.5 w-28 bg-zinc-800 rounded" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function MatchCard({
+export function MatchRow({
   match,
   origin,
   leftTeam,
+  lead,
+  run,
 }: {
   match: MatchSummary;
   origin: Origin;
-  /** In a series, the team to keep on the left so wins can be counted down a column. */
   leftTeam?: string;
+  lead?: ReactNode;
+  run?: string;
 }) {
-  const locale = useLocale();
-  const { team1Won, team2Won } = getWinners(match);
   const q = new URLSearchParams(origin.session ? { ...origin.session } : {});
-  const sides = [
-    { name: match.team1_name, kills: match.team1_kills, won: team1Won },
-    { name: match.team2_name, kills: match.team2_kills, won: team2Won },
-  ];
-  if (leftTeam && match.team2_name.toLowerCase() === leftTeam.toLowerCase()) sides.reverse();
-  const [a, b] = sides;
   return (
-    <Card
+    <Row
       href={`/dealmeter/match/${encodeURIComponent(match.id)}${withOrigin(q, origin)}`}
-      board={
-        <Scoreboard
-          teamA={a.name}
-          teamB={b.name}
-          scoreA={a.kills}
-          scoreB={b.kills}
-          wonA={a.won}
-          wonB={b.won}
-        />
-      }
-      footer={formatTimeRange(match.started_at, match.ended_at, locale)}
+      lead={lead}
+      sides={sidesOf(match, leftTeam)}
+      mid={<span className="block truncate">{match.world_name}</span>}
+      durationMs={match.duration_ms}
+      startIso={match.started_at}
+      endIso={match.ended_at}
+      run={run}
     />
   );
 }
 
-export function SessionBoard({ session, large }: { session: MatchSession; large?: boolean }) {
+export function SessionRow({ session, origin }: { session: MatchSession; origin: Origin }) {
+  const t = useTranslations("dealmeter");
+  const games = session.games.toReversed(); // the API sends them newest first
   return (
-    <Scoreboard
-      teamA={session.team_a}
-      teamB={session.team_b}
-      scoreA={session.team_a_wins}
-      scoreB={session.team_b_wins}
-      wonA={session.team_a_wins > session.team_b_wins}
-      wonB={session.team_b_wins > session.team_a_wins}
-      large={large}
+    <Row
+      href={sessionHref(sessionKey(session), origin)}
+      lead={
+        <span className="inline-block border border-zinc-700 rounded-full px-2 py-0.5 text-xs font-bold text-zinc-300 whitespace-nowrap">
+          {t("seriesCount", { count: session.match_count })}
+        </span>
+      }
+      sides={sessionSides(session)}
+      mid={
+        <span className="flex flex-wrap gap-1.5">
+          {/* A long series shows how it opened: 3 games fit a phone's line, 5 the wide row's. */}
+          {games.slice(0, 5).map((game, i) => {
+            const [a, b] = sidesOf(game, session.team_a);
+            return (
+              <span
+                key={game.id}
+                className={`border border-zinc-800 rounded-md px-1.5 py-0.5 text-xs font-bold ${i < 3 ? "" : "max-lg:hidden"}`}
+              >
+                <span className={a.won ? "text-team-1" : undefined}>{a.score}</span>
+                {" : "}
+                <span className={b.won ? "text-team-2" : undefined}>{b.score}</span>
+              </span>
+            );
+          })}
+          {games.length > 3 && <span className="lg:hidden self-center">+{games.length - 3}</span>}
+          {games.length > 5 && (
+            <span className="max-lg:hidden self-center">+{games.length - 5}</span>
+          )}
+        </span>
+      }
+      durationMs={session.games.reduce((sum, g) => sum + (Number(g.duration_ms) || 0), 0)}
+      startIso={session.started_at}
+      endIso={session.ended_at}
     />
+  );
+}
+
+/** A titled panel of rows; `ordered` when the rows' order is the point (a series' games). */
+export function RowList({
+  title,
+  hint,
+  ordered,
+  children,
+}: {
+  title: ReactNode;
+  hint?: string;
+  ordered?: boolean;
+  children: ReactNode;
+}) {
+  const List = ordered ? "ol" : "ul";
+  return (
+    <section className={`${PANEL} overflow-hidden`}>
+      <div className="flex items-center justify-between gap-3 px-3.5 lg:px-4.5 py-3 bg-white/[0.02] border-b border-zinc-800">
+        <h2 className="text-[13px] font-bold text-zinc-300">{title}</h2>
+        {hint && <span className="max-sm:hidden text-xs text-muted">{hint}</span>}
+      </div>
+      <List className="divide-y divide-zinc-800">{children}</List>
+    </section>
+  );
+}
+
+// The two-line phone row, which is what most visitors load into.
+export function RowListSkeleton({ rows }: { rows: number }) {
+  return (
+    <div className={`${PANEL} overflow-hidden divide-y divide-zinc-800 motion-safe:animate-pulse`}>
+      <div className="px-3.5 lg:px-4.5 py-3">
+        <div className="h-4 w-20 bg-zinc-800 rounded" />
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex flex-col lg:flex-row lg:items-center gap-3 p-3.5 lg:px-4.5">
+          <div className="h-4 w-28 bg-zinc-800 rounded lg:order-1" />
+          <div className="h-5.5 w-48 max-w-full bg-zinc-800 rounded mx-auto" />
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { TriangleAlert, SearchX, FolderOpen, CalendarDays, Skull, Clock } from "lucide-react";
+import { TriangleAlert, SearchX } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import {
   getSessions,
@@ -14,15 +14,15 @@ import {
 } from "@/lib/api";
 import {
   Page,
-  CardGrid,
+  RowList,
   StatusMessage,
   BackLink,
-  MetaRow,
-  MetaItem,
-  MatchCard,
-  SessionBoard,
+  Hero,
+  MatchRow,
   listHref,
   sessionKey,
+  sessionSides,
+  sidesOf,
 } from "../ui";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> };
@@ -97,6 +97,13 @@ export default async function SessionPage({ params, searchParams }: Props) {
   }
 
   const totalMs = session.games.reduce((sum, g) => sum + (Number(g.duration_ms) || 0), 0);
+  const games = session.games.toReversed(); // the API sends them newest first
+  const origin = { search, page, session: sessionKey(session) };
+  const wins = [0, 0];
+  const runs = games.map((g) => {
+    sidesOf(g, session.team_a).forEach((side, i) => (wins[i] += Number(side.won)));
+    return wins.join(" : ");
+  });
 
   return (
     <Page>
@@ -104,33 +111,36 @@ export default async function SessionPage({ params, searchParams }: Props) {
         <BackLink href={backHref} label={t("backToList")} />
       </div>
 
-      <section className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 sm:p-10 mb-8 sm:mb-10">
-        <h1 className="sr-only">
-          {session.team_a} vs {session.team_b}
-        </h1>
-        <MetaRow>
-          <MetaItem icon={FolderOpen}>{t("seriesCount", { count: session.match_count })}</MetaItem>
-          <MetaItem icon={CalendarDays}>
-            {formatTimeRange(session.started_at, session.ended_at, locale)}
-          </MetaItem>
-          <MetaItem icon={Clock}>{formatDuration(totalMs, td)}</MetaItem>
-          <MetaItem icon={Skull}>
-            {t("totalKills")} {session.team_a_kills} : {session.team_b_kills}
-          </MetaItem>
-        </MetaRow>
-        <SessionBoard session={session} large />
-      </section>
+      <Hero
+        meta={
+          <>
+            <span>{t("seriesCount", { count: session.match_count })}</span>
+            <span>{formatTimeRange(session.started_at, session.ended_at, locale)}</span>
+            <span className="max-sm:hidden">{formatDuration(totalMs, td)}</span>
+            <span className="max-sm:hidden">
+              {t("totalKills")} {session.team_a_kills} : {session.team_b_kills}
+            </span>
+          </>
+        }
+        sides={sessionSides(session)}
+      />
 
-      <CardGrid>
-        {session.games.map((match) => (
-          <MatchCard
+      <RowList title={t("games")} hint={t("runningHint")} ordered>
+        {games.map((match, i) => (
+          <MatchRow
             key={match.id}
             match={match}
-            origin={{ search, page, session: sessionKey(session) }}
+            origin={origin}
             leftTeam={session.team_a}
+            lead={
+              <span className="text-[13px] font-bold text-zinc-300">
+                {t("gameNo", { n: i + 1 })}
+              </span>
+            }
+            run={runs[i]}
           />
         ))}
-      </CardGrid>
+      </RowList>
     </Page>
   );
 }

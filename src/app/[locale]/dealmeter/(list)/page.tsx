@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Inbox, Search, SearchX, TriangleAlert } from
 import { Link, redirect, getPathname, localeAlternates, type Locale } from "@/i18n/routing";
 import {
   getSessions,
-  formatTimeRange,
+  formatDay,
   parsePage,
   parseSearch,
   MAX_QUERY_LENGTH,
@@ -13,15 +13,12 @@ import {
 import {
   PAGE_SIZE,
   Page,
-  CardGrid,
-  Card,
+  RowList,
   StatusBody,
   StatusMessage,
-  MatchCard,
-  SessionBoard,
+  MatchRow,
+  SessionRow,
   listHref,
-  sessionHref,
-  sessionKey,
 } from "../ui";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> };
@@ -64,6 +61,11 @@ export default async function DealMeterPage({ params, searchParams }: Props) {
   }
 
   const origin = { search, page };
+  // The API orders by end time; a series that ran past midnight would put its day above a later one.
+  const days = Map.groupBy(
+    data.sessions.toSorted((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at)),
+    (s) => formatDay(s.started_at, locale),
+  );
   const prevHref = page > 1 ? listHref(search, page - 1) : null;
   const nextHref = page < totalPages ? listHref(search, page + 1) : null;
 
@@ -74,9 +76,9 @@ export default async function DealMeterPage({ params, searchParams }: Props) {
         <form
           action={getPathname({ locale: locale as Locale, href: "/dealmeter" })}
           method="get"
-          className="flex-1 min-w-0"
+          className="flex-1 min-w-0 max-sm:basis-full"
         >
-          <div className="relative max-w-xs">
+          <div className="relative sm:max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
             <input
               type="search"
@@ -103,21 +105,23 @@ export default async function DealMeterPage({ params, searchParams }: Props) {
       {data.sessions.length === 0 ? (
         <StatusBody icon={SearchX} message={t("noResults")} backLabel={t("clearSearch")} />
       ) : (
-        <CardGrid>
-          {data.sessions.map((session) =>
-            session.games.length === 1 ? (
-              <MatchCard key={session.games[0].id} match={session.games[0]} origin={origin} />
-            ) : (
-              <Card
-                key={`${session.team_a}|${session.team_b}|${session.started_at}`}
-                href={sessionHref(sessionKey(session), origin)}
-                tab={t("seriesCount", { count: session.match_count })}
-                board={<SessionBoard session={session} />}
-                footer={formatTimeRange(session.started_at, session.ended_at, locale)}
-              />
-            ),
-          )}
-        </CardGrid>
+        <div className="space-y-4 sm:space-y-5">
+          {[...days].map(([day, sessions]) => (
+            <RowList key={day} title={day}>
+              {sessions.map((session) =>
+                session.games.length === 1 ? (
+                  <MatchRow key={session.games[0].id} match={session.games[0]} origin={origin} />
+                ) : (
+                  <SessionRow
+                    key={`${session.team_a}|${session.team_b}|${session.started_at}`}
+                    session={session}
+                    origin={origin}
+                  />
+                ),
+              )}
+            </RowList>
+          ))}
+        </div>
       )}
     </Page>
   );
