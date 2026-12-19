@@ -153,24 +153,29 @@ export default function Flow({ match }: { match: MatchDetail }) {
             />
           </svg>
         ))}
-        {/* Names need the width; on phones the card carries them. */}
-        {marks.map((m) => (
-          <span
-            key={m.id}
-            className={`max-sm:hidden absolute font-semibold whitespace-nowrap ${TEAM[m.team]}`}
-            style={{
-              // The last kill sits on the right edge, where a name would run off the panel.
-              ...(m.x > 80
-                ? { right: `calc(${100 - m.x}% + ${18 + Math.abs(m.dx)}px)` }
-                : { left: `calc(${m.x}% + ${18 + Math.abs(m.dx)}px)` }),
-              // Team 2's name goes under its line, except on the bottom one, where both stack above it.
-              top: `calc(${m.y}% ${m.team === 2 && m.y < 100 ? "+ 8px" : m.team === 1 && m.dx && m.y === 100 ? "- 42px" : "- 26px"})`,
-            }}
-            aria-hidden
-          >
-            {m.name}
-          </span>
-        ))}
+        {/* Names need the width; on phones the card carries them. A name sits level with its skull
+            on the left, the one stretch a team's line never crosses (it was a step higher until the
+            kill). The later skull of a trade takes the right; the backing covers what still crosses. */}
+        {marks.map((m) => {
+          const right = (m.dx > 0 || m.x < 20) && m.x <= 80;
+          const gap = `${18 + Math.abs(m.dx)}px`;
+          return (
+            <span
+              key={m.id}
+              className={`max-sm:hidden absolute -translate-y-1/2 px-1 rounded bg-zinc-900 font-semibold whitespace-nowrap ${TEAM[m.team]}`}
+              style={{
+                ...(right
+                  ? { left: `calc(${m.x}% + ${gap})` }
+                  : { right: `calc(${100 - m.x}% + ${gap})` }),
+                // At the right edge a trade's two names both go left, one a line above the other.
+                top: `calc(${m.y}% - ${m.dx > 0 && !right ? 16 : 0}px)`,
+              }}
+              aria-hidden
+            >
+              {m.name}
+            </span>
+          );
+        })}
       </Markers>
     </section>
   );

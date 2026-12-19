@@ -23,7 +23,6 @@ import {
   parseSessionKey,
   formatDuration,
   formatDate,
-  formatElapsed,
   formatTimeRange,
   getHeadUrl,
   type MatchPlayer,
@@ -111,18 +110,6 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
   const sides = sidesOf(match);
   const players = [...match.team1_players, ...match.team2_players];
   const topDamage = Math.max(1, ...players.map((p) => p.damage));
-  const diedAt = new Map(
-    match.events.flatMap((e) =>
-      e.target_uuid
-        ? [
-            [
-              e.target_uuid,
-              formatElapsed(Date.parse(e.event_time) - Date.parse(match.started_at)),
-            ] as const,
-          ]
-        : [],
-    ),
-  );
 
   return (
     <Page>
@@ -153,7 +140,6 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
           won={sides[0].won}
           team={1}
           topDamage={topDamage}
-          diedAt={diedAt}
         />
         <TeamPanel
           teamName={match.team2_name}
@@ -161,7 +147,6 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
           won={sides[1].won}
           team={2}
           topDamage={topDamage}
-          diedAt={diedAt}
         />
       </div>
     </Page>
@@ -178,7 +163,6 @@ function TeamPanel({
   won,
   team,
   topDamage,
-  diedAt,
 }: {
   teamName: string;
   players: MatchPlayer[];
@@ -186,7 +170,6 @@ function TeamPanel({
   team: 1 | 2;
   /** The match's highest damage, which every damage bar is measured against. */
   topDamage: number;
-  diedAt: Map<string, string>;
 }) {
   const t = useTranslations("dealmeter");
   const tc = useTranslations("classLabels");
@@ -252,8 +235,6 @@ function TeamPanel({
             {players.map((p) => {
               const known = Object.hasOwn(CLASSES, p.class_name);
               const cls = known ? CLASSES[p.class_name] : { color: "text-zinc-500", icon: User };
-              // A death no enemy is credited with (a fall, lava) leaves no event, so no time.
-              const died = p.deaths === 1 ? (diedAt.get(p.player_uuid) ?? "—") : p.deaths;
               return (
                 <PlayerRow
                   key={p.id}
@@ -282,10 +263,10 @@ function TeamPanel({
                   }
                   cells={
                     <>
-                      <td className={`${CELL} font-bold ${p.kills ? "" : "text-muted"}`}>
+                      <td className={`${CELL} font-bold ${p.kills ? "text-win" : "text-muted"}`}>
                         {p.kills}
                       </td>
-                      <td className={`${CELL} text-muted`}>{died}</td>
+                      <td className={`${CELL} text-muted`}>{p.deaths}</td>
                       <td className={CELL}>
                         <div className="flex items-center justify-end gap-2.5">
                           <div className="max-sm:hidden flex-1 h-1.5 rounded-full bg-zinc-800">
