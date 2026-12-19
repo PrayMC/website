@@ -78,6 +78,10 @@ export interface MatchPlayer {
   bow_shots: number;
   archer_tags: number;
   splash_heal: number;
+  damage_taken: number | null;
+  self_heal: number | null;
+  ally_heal: number | null;
+  enemy_heal: number | null;
 }
 
 export interface MatchEvent {

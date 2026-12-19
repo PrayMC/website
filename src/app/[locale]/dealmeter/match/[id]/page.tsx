@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getMessages, getTranslations } from "next-intl/server";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
@@ -11,6 +12,7 @@ import {
   Sword,
   Target,
   HeartCrack,
+  HeartPlus,
   BowArrow,
   Shield,
   EighthNote,
@@ -271,25 +273,39 @@ function TeamPanel({
         <table className="w-full min-w-[480px] table-fixed">
           <caption className="sr-only">{teamName}</caption>
           <colgroup>
-            <col className="w-4/11" />
+            <col className="w-1/3" />
+            <col span={7} />
+            {/* Wider by the row's end padding, so the last column's content gets the room the others get. */}
+            <col className="w-14" />
           </colgroup>
           <thead>
-            {/* 10px, not 12: seven columns share a 480px table, and ja "ダメージ" only clears its neighbors at 10px. */}
+            {/* 10px, not 12: eight columns share a 480px table, and zh "输出/承伤" only clears its neighbors at 10px. */}
             <tr className="text-[10px] text-muted border-b border-zinc-800/50">
               <StatHeader icon={User} label={t("player")} className={STICKY} />
               <StatHeader icon={Skull} label={t("kills")} />
               <StatHeader icon={HeartCrack} label={t("deaths")} />
-              <StatHeader icon={Swords} label={t("damage")} />
+              <StatHeader icon={Swords} label={t("damageTaken")} title={t("damageTakenTitle")} />
               <StatHeader icon={Sword} label={t("hits")} />
               <StatHeader icon={BowArrow} label={t("bow")} />
               <StatHeader icon={Target} label={t("tag")} iconClassName="text-green-500/60" />
-              <StatHeader icon={FlaskConical} label={t("heal")} iconClassName="text-pink-500/60" />
+              <StatHeader
+                icon={FlaskConical}
+                label={t("heal")}
+                title={t("healTitle")}
+                iconClassName="text-pink-500/60"
+              />
+              <StatHeader
+                icon={HeartPlus}
+                label={t("allyHeal")}
+                title={t("allyHealTitle")}
+                iconClassName="text-pink-500/60"
+              />
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/50">
             {players.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-5 py-12 text-center text-muted text-sm">
+                <td colSpan={9} className="px-5 py-12 text-center text-muted text-sm">
                   {t("noPlayers")}
                 </td>
               </tr>
@@ -304,6 +320,7 @@ function TeamPanel({
 }
 
 function PlayerRow({ player }: { player: MatchPlayer }) {
+  const t = useTranslations("dealmeter");
   const tc = useTranslations("classLabels");
   const known = Object.hasOwn(CLASSES, player.class_name);
   const cls = known ? CLASSES[player.class_name] : { color: "text-zinc-500", icon: User };
@@ -348,11 +365,28 @@ function PlayerRow({ player }: { player: MatchPlayer }) {
       </th>
       <Cell value={player.kills} />
       <Cell value={player.deaths} />
-      <Cell value={Math.round(player.damage)} />
+      <Cell
+        value={Math.round(player.damage)}
+        sub={player.damage_taken === null ? "—" : `↓${Math.round(player.damage_taken)}`}
+      />
       <Cell value={player.melee_hits} />
       <Cell value={player.bow_shots} />
       <Cell value={player.archer_tags} color="text-green-400" />
-      <Cell value={Math.round(player.splash_heal)} color="text-pink-400" />
+      <Cell
+        value={Math.round(player.splash_heal)}
+        color="text-pink-400"
+        sub={player.self_heal === null ? "—" : healSub(Math.round(player.self_heal))}
+      />
+      <Cell
+        value={player.ally_heal === null ? null : Math.round(player.ally_heal)}
+        color="text-pink-400"
+        plus
+        sub={
+          player.enemy_heal === null
+            ? undefined
+            : healSub(Math.round(player.enemy_heal), (amount) => t("enemyHeal", { amount }))
+        }
+      />
     </tr>
   );
 }
@@ -360,11 +394,13 @@ function PlayerRow({ player }: { player: MatchPlayer }) {
 function StatHeader({
   icon: Icon,
   label,
+  title,
   className,
   iconClassName,
 }: {
   icon: LucideIcon;
   label: string;
+  title?: string;
   className?: string;
   iconClassName?: string;
 }) {
@@ -372,23 +408,45 @@ function StatHeader({
     <th
       scope="col"
       className={`py-2 sm:py-2.5 font-semibold first:pl-3 sm:first:pl-4 last:pr-3 sm:last:pr-4 ${className ?? ""}`}
-      title={label}
+      title={title ?? label}
     >
       <div className="flex flex-col items-center gap-0.5">
         <Icon className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${iconClassName ?? ""}`} />
-        <span className="leading-none">{label}</span>
+        <span className="leading-none whitespace-nowrap">{label}</span>
       </div>
     </th>
   );
 }
 
 // Zeros recede so the numbers that happened stand out; only tags and pots keep a hue.
-function Cell({ value, color = "text-zinc-300" }: { value: number; color?: string }) {
+function Cell({
+  value,
+  color = "text-zinc-300",
+  plus,
+  sub,
+}: {
+  value: number | null;
+  color?: string;
+  plus?: boolean;
+  sub?: ReactNode;
+}) {
   return (
     <td
-      className={`py-2.5 sm:py-3 last:pr-3 sm:last:pr-4 text-center text-xs sm:text-sm tabular-nums font-medium ${value === 0 ? "text-muted" : color}`}
+      className={`py-2.5 sm:py-3 last:pr-3 sm:last:pr-4 text-center text-xs sm:text-sm tabular-nums font-medium ${!value ? "text-muted" : color}`}
     >
-      {value}
+      {/* Flex centers text wider than the cell on both sides; text-center would push it out to the right. */}
+      <div className="flex flex-col items-center">
+        {value === null ? "—" : plus && value > 0 ? `+${value}` : value}
+        {sub !== undefined && (
+          <span className="mt-0.5 text-[11px] leading-none whitespace-nowrap text-muted">
+            {sub}
+          </span>
+        )}
+      </div>
     </td>
   );
+}
+
+function healSub(amount: number, label = (signed: string) => signed) {
+  return amount > 0 ? label(`+${amount}`) : <span className="opacity-55">{label("0")}</span>;
 }
