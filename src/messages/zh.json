@@ -37,7 +37,7 @@
     "enemyHeal": "敌方治疗",
     "noPlayers": "无参战记录",
     "timeline": "战况走势",
-    "killEvent": "{actor} 击杀了 {target}",
+    "killEvent": "<a>{actor}</a> 击杀了 <v>{target}</v>",
     "title": "Pray - 对战记录",
     "description": "查看战斗记录与统计数据。",
     "seriesCount": "{count} 场",

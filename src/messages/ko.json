@@ -37,7 +37,7 @@
     "enemyHeal": "적 힐",
     "noPlayers": "참가 기록 없음",
     "timeline": "교전 흐름",
-    "killEvent": "{actor}님이 {target}님을 처치했습니다",
+    "killEvent": "<a>{actor}</a>님이 <v>{target}</v>님을 처치했습니다",
     "title": "Pray - 매치 기록",
     "description": "전투 기록과 통계를 확인하세요.",
     "seriesCount": "{count}판",

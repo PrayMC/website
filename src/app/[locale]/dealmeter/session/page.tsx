@@ -8,6 +8,7 @@ import {
   parseSearch,
   parseSessionKey,
   formatDuration,
+  seriesMs,
   formatTimeRange,
   type MatchSession,
   type SearchParams,
@@ -96,7 +97,6 @@ export default async function SessionPage({ params, searchParams }: Props) {
     );
   }
 
-  const totalMs = session.games.reduce((sum, g) => sum + (Number(g.duration_ms) || 0), 0);
   const games = session.games.toReversed(); // the API sends them newest first
   const origin = { search, page, session: sessionKey(session) };
   const wins = [0, 0];
@@ -116,7 +116,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
           <>
             <span>{t("seriesCount", { count: session.match_count })}</span>
             <span>{formatTimeRange(session.started_at, session.ended_at, locale)}</span>
-            <span className="max-sm:hidden">{formatDuration(totalMs, td)}</span>
+            <span className="max-sm:hidden">{formatDuration(seriesMs(session), td)}</span>
             <span className="max-sm:hidden">
               {t("totalKills")} {session.team_a_kills} : {session.team_b_kills}
             </span>

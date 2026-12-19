@@ -164,6 +164,9 @@ export function getWinners(match: MatchSummary) {
   return { team1Won, team2Won, draw: !team1Won && !team2Won };
 }
 
+export const seriesMs = (session: MatchSession) =>
+  session.games.reduce((sum, g) => sum + (Number(g.duration_ms) || 0), 0);
+
 export function formatDuration(ms: number | string, t: (key: "hour" | "min" | "sec") => string) {
   const n = Number(ms);
   const total = Number.isFinite(n) && n > 0 ? Math.floor(n / 1000) : 0;
@@ -213,8 +216,8 @@ export function formatClock(iso: string, locale: string) {
 }
 
 /** "01:12": how far into a match something happened. */
-export function formatElapsed(fromIso: string, toIso: string) {
-  const sec = Math.max(0, Math.floor((Date.parse(toIso) - Date.parse(fromIso)) / 1000)) || 0;
+export function formatElapsed(ms: number) {
+  const sec = Math.max(0, Math.floor(ms / 1000)) || 0;
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 }
 

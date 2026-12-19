@@ -37,7 +37,7 @@
     "enemyHeal": "Foe heal",
     "noPlayers": "No participants",
     "timeline": "Fight flow",
-    "killEvent": "{actor} killed {target}",
+    "killEvent": "<a>{actor}</a> killed <v>{target}</v>",
     "title": "Pray - Matches",
     "description": "View battle records and statistics.",
     "seriesCount": "{count, plural, one {# match} other {# matches}}",

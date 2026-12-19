@@ -114,7 +114,12 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
   const diedAt = new Map(
     match.events.flatMap((e) =>
       e.target_uuid
-        ? [[e.target_uuid, formatElapsed(match.started_at, e.event_time)] as const]
+        ? [
+            [
+              e.target_uuid,
+              formatElapsed(Date.parse(e.event_time) - Date.parse(match.started_at)),
+            ] as const,
+          ]
         : [],
     ),
   );
@@ -248,8 +253,7 @@ function TeamPanel({
               const known = Object.hasOwn(CLASSES, p.class_name);
               const cls = known ? CLASSES[p.class_name] : { color: "text-zinc-500", icon: User };
               // A death no enemy is credited with (a fall, lava) leaves no event, so no time.
-              const died =
-                p.deaths > 1 ? p.deaths : p.deaths ? (diedAt.get(p.player_uuid) ?? "—") : null;
+              const died = p.deaths === 1 ? (diedAt.get(p.player_uuid) ?? "—") : p.deaths;
               return (
                 <PlayerRow
                   key={p.id}
@@ -281,9 +285,7 @@ function TeamPanel({
                       <td className={`${CELL} font-bold ${p.kills ? "" : "text-muted"}`}>
                         {p.kills}
                       </td>
-                      <td className={`${CELL} ${died ? "text-muted" : "text-green-400"}`}>
-                        {died ?? t("alive")}
-                      </td>
+                      <td className={`${CELL} text-muted`}>{died}</td>
                       <td className={CELL}>
                         <div className="flex items-center justify-end gap-2.5">
                           <div className="max-sm:hidden flex-1 h-1.5 rounded-full bg-zinc-800">

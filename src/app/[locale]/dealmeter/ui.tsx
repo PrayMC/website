@@ -6,6 +6,7 @@ import {
   getWinners,
   formatClock,
   formatDuration,
+  seriesMs,
   type MatchSummary,
   type MatchSession,
   type SessionKey,
@@ -329,7 +330,7 @@ export function SessionRow({ session, origin }: { session: MatchSession; origin:
           )}
         </span>
       }
-      durationMs={session.games.reduce((sum, g) => sum + (Number(g.duration_ms) || 0), 0)}
+      durationMs={seriesMs(session)}
       startIso={session.started_at}
       endIso={session.ended_at}
     />

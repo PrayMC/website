@@ -67,9 +67,8 @@ test("formatClock is Seoul time: 24-hour in Korean, 12-hour in English", () => {
 });
 
 test("formatElapsed pads minutes and seconds and never goes negative", () => {
-  const start = "2026-11-22T11:00:00Z";
-  assert.equal(formatElapsed(start, "2026-11-22T11:01:12Z"), "01:12");
-  assert.equal(formatElapsed(start, "2026-11-22T12:05:09Z"), "65:09");
-  assert.equal(formatElapsed(start, "2026-11-22T10:59:00Z"), "00:00");
-  assert.equal(formatElapsed(start, "nope"), "00:00");
+  assert.equal(formatElapsed(72_999), "01:12");
+  assert.equal(formatElapsed(3_909_000), "65:09");
+  assert.equal(formatElapsed(-60_000), "00:00");
+  assert.equal(formatElapsed(NaN), "00:00");
 });

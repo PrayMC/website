@@ -41,7 +41,7 @@ export default function Flow({ match }: { match: MatchDetail }) {
     lines[team - 1] += ` H${x} V${y(alive[team - 1])}`;
     const actor = e.actor_name ?? t("unknownPlayer");
     const target = e.target_name ?? t("unknownPlayer");
-    const clock = formatElapsed(match.started_at, e.event_time);
+    const clock = formatElapsed(offset(e.event_time));
     marks.push({
       id: e.id,
       x,
@@ -49,26 +49,16 @@ export default function Flow({ match }: { match: MatchDetail }) {
       dx: 0,
       team,
       name: target,
-      label: `${clock} ${t("killEvent", { actor, target })}${e.weapon ? ` (${e.weapon})` : ""}`,
+      label: `${clock} ${t.markup("killEvent", { actor, target, a: (name) => name, v: (name) => name })}${e.weapon ? ` (${e.weapon})` : ""}`,
       card: (
         <div className="flex flex-col gap-1 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2.5">
           <div className="text-sm text-zinc-100">
-            {/* Placeholders stand in for the names so each can be colored wherever the sentence puts it. */}
-            {t("killEvent", { actor: "\u0001", target: "\u0002" })
-              .split(/([\u0001\u0002])/)
-              .map((part, i) =>
-                part === "\u0001" ? (
-                  <b key={i} className={tone(e.actor_uuid)}>
-                    {actor}
-                  </b>
-                ) : part === "\u0002" ? (
-                  <b key={i} className={TEAM[team]}>
-                    {target}
-                  </b>
-                ) : (
-                  part
-                ),
-              )}
+            {t.rich("killEvent", {
+              actor,
+              target,
+              a: (name) => <b className={tone(e.actor_uuid)}>{name}</b>,
+              v: (name) => <b className={TEAM[team]}>{name}</b>,
+            })}
           </div>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs tabular-nums">
             <dt className="text-muted">{t("killTime")}</dt>
@@ -101,8 +91,6 @@ export default function Flow({ match }: { match: MatchDetail }) {
     if (o) m.dx = m.x < o.x || (m.x === o.x && m.team === 1) ? -14 : 14;
   }
 
-  const mmss = (ms: number) =>
-    `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   // The smallest "nice" step that keeps the axis to a handful of labels.
   const tick = [15, 30, 60, 120, 300, 600, 1800, 3600].find((s) => span / (s * 1000) <= 6) ?? 7200;
   const ticks = Array.from({ length: Math.ceil(span / (tick * 1000)) }, (_, i) => i * tick * 1000);
@@ -143,7 +131,7 @@ export default function Flow({ match }: { match: MatchDetail }) {
             className="absolute top-full mt-2.5 -translate-x-1/2"
             style={{ left: `${(ms / span) * 100}%` }}
           >
-            {mmss(ms)}
+            {formatElapsed(ms)}
           </span>
         ))}
         {/* Nudged apart so two teams on the same count don't hide each other. */}

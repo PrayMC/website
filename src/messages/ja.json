@@ -37,7 +37,7 @@
     "enemyHeal": "敵回復",
     "noPlayers": "参加記録なし",
     "timeline": "戦闘の流れ",
-    "killEvent": "{actor}が{target}を倒しました",
+    "killEvent": "<a>{actor}</a>が<v>{target}</v>を倒しました",
     "title": "Pray - マッチ履歴",
     "description": "戦闘記録と統計を確認できます。",
     "seriesCount": "{count}戦",
