@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 export default function PlayerRow({
   avatar,
   name,
+  deadLabel,
   sub,
   cells,
   detail,
@@ -13,6 +14,7 @@ export default function PlayerRow({
 }: {
   avatar: ReactNode;
   name: string;
+  deadLabel?: string;
   sub: ReactNode;
   cells: ReactNode;
   detail: ReactNode;
@@ -35,7 +37,12 @@ export default function PlayerRow({
                 aria-expanded={open}
                 className="flex items-center gap-1 max-w-full text-sm font-semibold text-zinc-200 cursor-pointer"
               >
-                <span className="truncate">{name}</span>
+                <span
+                  className={`truncate ${deadLabel ? "relative text-zinc-400 after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-zinc-300" : ""}`}
+                >
+                  {name}
+                </span>
+                {deadLabel && <span className="sr-only">{deadLabel}</span>}
                 <ChevronRight
                   className={`shrink-0 w-3.5 h-3.5 text-muted transition-transform ${open ? "rotate-90" : ""}`}
                 />

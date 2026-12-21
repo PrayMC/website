@@ -4,7 +4,7 @@ export default function RootNotFound() {
   return (
     <html lang="ko" className="dark antialiased">
       <body className="min-h-dvh flex items-center justify-center">
-        <main className="text-center px-4">
+        <main className="page-frame text-center">
           <p className="text-5xl font-black text-zinc-500 mb-4">404</p>
           <h1 className="text-muted mb-6">페이지를 찾을 수 없습니다. / Page not found.</h1>
           <Link

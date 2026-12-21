@@ -1,13 +1,13 @@
 import { useTranslations } from "next-intl";
-import { formatElapsed, type MatchDetail } from "@/lib/api";
+import { formatDuration, type MatchDetail } from "@/lib/api";
 import { PANEL } from "../../ui";
 import Markers, { type Mark } from "./markers";
 
 const TEAM = { 1: "text-team-1", 2: "text-team-2" } as const;
 
-/** Each team's players left alive over the match: a step down per death, with a skull on it. */
 export default function Flow({ match }: { match: MatchDetail }) {
   const t = useTranslations("dealmeter");
+  const td = useTranslations("duration");
   const startMs = Date.parse(match.started_at);
   const teams = [match.team1_players, match.team2_players];
   const names = [match.team1_name, match.team2_name];
@@ -41,7 +41,7 @@ export default function Flow({ match }: { match: MatchDetail }) {
     lines[team - 1] += ` H${x} V${y(alive[team - 1])}`;
     const actor = e.actor_name ?? t("unknownPlayer");
     const target = e.target_name ?? t("unknownPlayer");
-    const clock = formatElapsed(offset(e.event_time));
+    const clock = formatDuration(offset(e.event_time), td);
     marks.push({
       id: e.id,
       x,
@@ -91,7 +91,6 @@ export default function Flow({ match }: { match: MatchDetail }) {
     if (o) m.dx = m.x < o.x || (m.x === o.x && m.team === 1) ? -14 : 14;
   }
 
-  // The smallest "nice" step that keeps the axis to a handful of labels.
   const tick = [15, 30, 60, 120, 300, 600, 1800, 3600].find((s) => span / (s * 1000) <= 6) ?? 7200;
   const ticks = Array.from({ length: Math.ceil(span / (tick * 1000)) }, (_, i) => i * tick * 1000);
   const levels = Array.from({ length: top + 1 }, (_, n) => n).filter(
@@ -109,7 +108,7 @@ export default function Flow({ match }: { match: MatchDetail }) {
               {name}
             </span>
           ))}
-          <span>{t(exact ? "flowHint" : "flowInexact")}</span>
+          {!exact && <span>{t("flowInexact")}</span>}
         </div>
       </div>
       <Markers marks={marks}>
@@ -128,10 +127,10 @@ export default function Flow({ match }: { match: MatchDetail }) {
         {[...ticks.filter((ms) => ms / span < 0.8), span].map((ms) => (
           <span
             key={ms}
-            className="absolute top-full mt-2.5 -translate-x-1/2"
+            className="absolute top-full mt-2.5 -translate-x-1/2 whitespace-nowrap"
             style={{ left: `${(ms / span) * 100}%` }}
           >
-            {formatElapsed(ms)}
+            {formatDuration(ms, td)}
           </span>
         ))}
         {/* Nudged apart so two teams on the same count don't hide each other. */}
@@ -153,9 +152,6 @@ export default function Flow({ match }: { match: MatchDetail }) {
             />
           </svg>
         ))}
-        {/* Names need the width; on phones the card carries them. A name sits level with its skull
-            on the left, the one stretch a team's line never crosses (it was a step higher until the
-            kill). The later skull of a trade takes the right; the backing covers what still crosses. */}
         {marks.map((m) => {
           const right = (m.dx > 0 || m.x < 20) && m.x <= 80;
           const gap = `${18 + Math.abs(m.dx)}px`;
@@ -167,7 +163,6 @@ export default function Flow({ match }: { match: MatchDetail }) {
                 ...(right
                   ? { left: `calc(${m.x}% + ${gap})` }
                   : { right: `calc(${100 - m.x}% + ${gap})` }),
-                // At the right edge a trade's two names both go left, one a line above the other.
                 top: `calc(${m.y}% - ${m.dx > 0 && !right ? 16 : 0}px)`,
               }}
               aria-hidden

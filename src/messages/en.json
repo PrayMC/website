@@ -48,7 +48,6 @@
     "backToSeries": "Back to series",
     "seriesTitle": "Pray - Series",
     "matchTitle": "Pray - Match",
-    "flowHint": "Select a skull to see the kill",
     "flowInexact": "Counted from recorded kills, so it may differ from who was really alive",
     "alive": "Alive",
     "killTime": "Time",
@@ -59,8 +58,7 @@
     "pots": "Pots",
     "selfHeal": "Self heal",
     "gameNo": "Game {n}",
-    "games": "Games",
-    "runningHint": "The number on the right is the series score after that game"
+    "games": "Games"
   },
   "duration": {
     "hour": "h ",

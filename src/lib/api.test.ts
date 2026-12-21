@@ -7,7 +7,6 @@ import {
   formatDate,
   formatDay,
   formatClock,
-  formatElapsed,
   formatTimeRange,
   MAX_PAGE,
 } from "./api.ts";
@@ -64,11 +63,4 @@ test("formatDay drops the year only for this year in Seoul, whatever the server'
 test("formatClock is Seoul time: 24-hour in Korean, 12-hour in English", () => {
   assert.equal(formatClock("2026-11-22T11:20:00Z", "ko"), "20:20");
   assert.equal(formatClock("2026-11-22T11:20:00Z", "en"), "08:20 PM");
-});
-
-test("formatElapsed pads minutes and seconds and never goes negative", () => {
-  assert.equal(formatElapsed(72_999), "01:12");
-  assert.equal(formatElapsed(3_909_000), "65:09");
-  assert.equal(formatElapsed(-60_000), "00:00");
-  assert.equal(formatElapsed(NaN), "00:00");
 });

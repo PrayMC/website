@@ -195,7 +195,6 @@ function formatShortDate(iso: string, locale: string) {
   });
 }
 
-/** "12월 19일": the heading a day's matches are listed under. The year shows once it isn't this one. */
 export function formatDay(iso: string, locale: string) {
   const d = new Date(iso);
   const year = (d: Date) => d.toLocaleDateString("en", { timeZone: SEOUL, year: "numeric" });
@@ -213,12 +212,6 @@ export function formatClock(iso: string, locale: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-/** "01:12": how far into a match something happened. */
-export function formatElapsed(ms: number) {
-  const sec = Math.max(0, Math.floor(ms / 1000)) || 0;
-  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 export function formatTimeRange(startIso: string, endIso: string, pageLocale: string) {

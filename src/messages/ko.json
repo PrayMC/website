@@ -48,7 +48,6 @@
     "backToSeries": "시리즈로",
     "seriesTitle": "Pray - 시리즈",
     "matchTitle": "Pray - 매치",
-    "flowHint": "해골을 누르면 처치 정보가 나옵니다",
     "flowInexact": "처치 기록으로 계산한 인원이라 실제 생존 인원과 다를 수 있습니다",
     "alive": "생존",
     "killTime": "시간",
@@ -59,8 +58,7 @@
     "pots": "포션",
     "selfHeal": "자힐",
     "gameNo": "{n}경기",
-    "games": "경기 목록",
-    "runningHint": "오른쪽 숫자는 그 경기까지의 시리즈 스코어"
+    "games": "경기 목록"
   },
   "duration": {
     "hour": "시간 ",

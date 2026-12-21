@@ -104,7 +104,6 @@ const resultTone = (won: boolean, draw: boolean) =>
 const scoreTone = (won: boolean, draw: boolean, accent: string) =>
   won || draw ? accent : "text-muted";
 
-/** One team's end of a scoreboard. */
 interface Side {
   name: string;
   score: number;
@@ -144,7 +143,6 @@ export function WinnerMark({ hero }: { hero?: boolean }) {
   );
 }
 
-/** The panel that opens a match or series page: a line of facts, then the result. */
 export function Hero({ meta, sides: [a, b] }: { meta: ReactNode; sides: [Side, Side] }) {
   const t = useTranslations("dealmeter");
   const draw = !a.won && !b.won;
@@ -160,7 +158,6 @@ export function Hero({ meta, sides: [a, b] }: { meta: ReactNode; sides: [Side, S
       <div className="flex flex-wrap lg:justify-center gap-x-4.5 gap-y-1.5 text-[13px] text-muted tabular-nums">
         {meta}
       </div>
-      {/* Below lg, one team per row (name, then score): side by side, the winner's name loses ~80px to the mark. */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 lg:flex lg:gap-7">
         <div className="min-w-0 lg:flex-1 flex max-lg:flex-row-reverse items-center justify-end gap-3">
           {a.won && <WinnerMark hero />}
@@ -212,7 +209,6 @@ function Scoreboard({ sides: [a, b] }: { sides: [Side, Side] }) {
 
 const CELL = "text-[13px] text-muted tabular-nums whitespace-nowrap";
 
-// One line from lg up. Below it the labels sit on top like a caption and the scoreboard takes its own line.
 function Row({
   href,
   lead,
@@ -337,31 +333,26 @@ export function SessionRow({ session, origin }: { session: MatchSession; origin:
   );
 }
 
-/** A titled panel of rows; `ordered` when the rows' order is the point (a series' games). */
 export function RowList({
   title,
-  hint,
   ordered,
   children,
 }: {
   title: ReactNode;
-  hint?: string;
   ordered?: boolean;
   children: ReactNode;
 }) {
   const List = ordered ? "ol" : "ul";
   return (
     <section className={`${PANEL} overflow-hidden`}>
-      <div className="flex items-center justify-between gap-3 px-3.5 lg:px-4.5 py-3 bg-white/[0.02] border-b border-zinc-800">
+      <div className="px-3.5 lg:px-4.5 py-3 bg-white/[0.02] border-b border-zinc-800">
         <h2 className="text-[13px] font-bold text-zinc-300">{title}</h2>
-        {hint && <span className="max-sm:hidden text-xs text-muted">{hint}</span>}
       </div>
       <List className="divide-y divide-zinc-800">{children}</List>
     </section>
   );
 }
 
-// The two-line phone row, which is what most visitors load into.
 export function RowListSkeleton({ rows }: { rows: number }) {
   return (
     <div className={`${PANEL} overflow-hidden divide-y divide-zinc-800 motion-safe:animate-pulse`}>

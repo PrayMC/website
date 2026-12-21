@@ -57,7 +57,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     const s = await load(q);
     if (!s) return noindex(t("seriesTitle"));
     const title = `Pray - ${s.team_a} vs ${s.team_b} (${s.team_a_wins}:${s.team_b_wins})`;
-    return noindex(title); // og:title, og:locale and og:image come from metadata.title and the layout
+    return noindex(title);
   } catch {
     return noindex(t("seriesTitle"));
   }
@@ -125,7 +125,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
         sides={sessionSides(session)}
       />
 
-      <RowList title={t("games")} hint={t("runningHint")} ordered>
+      <RowList title={t("games")} ordered>
         {games.map((match, i) => (
           <MatchRow
             key={match.id}

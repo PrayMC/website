@@ -34,7 +34,7 @@ body {
 }
 
 @utility page-frame {
-  @apply w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10;
+  @apply w-full max-w-340 mx-auto px-5 sm:px-8 lg:px-10;
 }
 
 .pray-gradient-border {

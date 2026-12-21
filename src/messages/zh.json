@@ -48,7 +48,6 @@
     "backToSeries": "返回系列赛",
     "seriesTitle": "Pray - 系列赛",
     "matchTitle": "Pray - 对局",
-    "flowHint": "点击骷髅查看击杀信息",
     "flowInexact": "人数根据击杀记录计算，可能与实际存活人数不符",
     "alive": "存活",
     "killTime": "时间",
@@ -59,8 +58,7 @@
     "pots": "药水",
     "selfHeal": "自疗",
     "gameNo": "第 {n} 场",
-    "games": "对局列表",
-    "runningHint": "右侧数字为该场结束后的系列赛比分"
+    "games": "对局列表"
   },
   "duration": {
     "hour": "小时",

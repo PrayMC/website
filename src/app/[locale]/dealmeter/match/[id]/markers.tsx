@@ -20,11 +20,6 @@ const TONE = {
   2: ["border-team-2", "bg-team-2 text-zinc-950"],
 };
 
-/**
- * The plot (`children`) with a skull per kill. A mouse shows a kill's card while it points at the
- * skull; a click or tap keeps it up until something outside the panel is pressed. The card floats
- * (beside the skull from sm up, under the plot on phones) so opening and closing moves nothing.
- */
 export default function Markers({ marks, children }: { marks: Mark[]; children: ReactNode }) {
   const [hover, setHover] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -62,7 +57,6 @@ export default function Markers({ marks, children }: { marks: Mark[]; children: 
             <Skull className="size-4" />
           </button>
         ))}
-        {/* From sm up it opens toward the middle and stays within the plot's height. */}
         {mark && (
           <div
             className={`absolute z-10 rounded-lg shadow-[0_8px_24px_rgb(0_0_0/0.5)] max-sm:-left-7 max-sm:-right-4 max-sm:top-[calc(100%+2.25rem)] sm:w-60 sm:pointer-events-none ${

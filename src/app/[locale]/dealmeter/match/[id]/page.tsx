@@ -153,10 +153,9 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
   );
 }
 
-const CELL = "py-2.5 px-1 sm:px-2 text-right text-[13px] sm:text-sm";
+const CELL = "py-2.5 px-1 sm:px-2 text-center text-[13px] sm:text-sm";
 const whole = (n: number | null) => (n === null ? "—" : Math.round(n));
 
-// Six columns fit a phone without scrolling; the other six stats open under a player's row.
 function TeamPanel({
   teamName,
   players,
@@ -168,7 +167,6 @@ function TeamPanel({
   players: MatchPlayer[];
   won: boolean;
   team: 1 | 2;
-  /** The match's highest damage, which every damage bar is measured against. */
   topDamage: number;
 }) {
   const t = useTranslations("dealmeter");
@@ -179,7 +177,7 @@ function TeamPanel({
       : ["text-team-2", "border-team-2/20", "bg-team-2/5", "bg-team-2"];
   const totalDamage = players.reduce((sum, p) => sum + Math.round(p.damage), 0);
   const totalPots = players.reduce((sum, p) => sum + p.splash_heal, 0);
-  const columns = ["player", "kills", "deaths", "damage", "taken", "pots"] as const;
+  const columns = ["player", "kills", "damage", "taken", "pots"] as const;
 
   return (
     <section className={`${PANEL} overflow-hidden`}>
@@ -204,12 +202,11 @@ function TeamPanel({
         <table className="w-full table-fixed tabular-nums">
           <caption className="sr-only">{teamName}</caption>
           <colgroup>
-            <col className="w-[38%] sm:w-[28%]" />
-            <col className="w-[9%]" />
-            <col className="w-[14%] sm:w-[12%]" />
-            <col className="w-[13%] sm:w-[25%]" />
-            <col className="w-[13%]" />
-            <col className="w-[13%]" />
+            <col className="w-[46%] sm:w-[36%]" />
+            <col />
+            <col className="sm:w-[28%]" />
+            <col />
+            <col />
           </colgroup>
           <thead>
             <tr className="text-xs text-muted">
@@ -217,7 +214,7 @@ function TeamPanel({
                 <th
                   key={key}
                   scope="col"
-                  className="py-2.5 px-1 sm:px-2 text-right first:text-left font-medium break-keep sm:whitespace-nowrap"
+                  className={`py-2.5 px-1 sm:px-2 text-center first:text-left font-medium break-keep sm:whitespace-nowrap ${key === "damage" ? "sm:text-right" : ""}`}
                 >
                   {t(key)}
                 </th>
@@ -240,6 +237,7 @@ function TeamPanel({
                   key={p.id}
                   columns={columns.length}
                   name={p.player_name}
+                  deadLabel={p.deaths > 0 ? t("deaths") : undefined}
                   avatar={
                     // Empty-alt image renders nothing on failure, revealing the icon behind it.
                     <div className="relative shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-zinc-800 overflow-hidden">
@@ -266,16 +264,17 @@ function TeamPanel({
                       <td className={`${CELL} font-bold ${p.kills ? "text-win" : "text-muted"}`}>
                         {p.kills}
                       </td>
-                      <td className={`${CELL} text-muted`}>{p.deaths}</td>
                       <td className={CELL}>
-                        <div className="flex items-center justify-end gap-2.5">
+                        <div className="flex items-center justify-center gap-2.5">
                           <div className="max-sm:hidden flex-1 h-1.5 rounded-full bg-zinc-800">
                             <div
                               className={`h-full rounded-full ${accentBar}`}
                               style={{ width: `${(p.damage / topDamage) * 100}%` }}
                             />
                           </div>
-                          <span className="sm:min-w-9 font-bold">{whole(p.damage)}</span>
+                          <span className="sm:min-w-9 sm:text-right font-bold">
+                            {whole(p.damage)}
+                          </span>
                         </div>
                       </td>
                       <td className={CELL}>{whole(p.damage_taken)}</td>

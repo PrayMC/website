@@ -48,7 +48,6 @@
     "backToSeries": "シリーズに戻る",
     "seriesTitle": "Pray - シリーズ",
     "matchTitle": "Pray - マッチ",
-    "flowHint": "ドクロを押すとキル情報が表示されます",
     "flowInexact": "キル記録から計算した人数のため、実際の生存人数と異なる場合があります",
     "alive": "生存",
     "killTime": "時間",
@@ -59,8 +58,7 @@
     "pots": "ポット",
     "selfHeal": "自己回復",
     "gameNo": "第{n}戦",
-    "games": "試合一覧",
-    "runningHint": "右の数字はその試合までのシリーズスコア"
+    "games": "試合一覧"
   },
   "duration": {
     "hour": "時間",

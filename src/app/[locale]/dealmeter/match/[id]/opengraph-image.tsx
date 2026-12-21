@@ -66,7 +66,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   });
 }
 
-/** A label row (winner / draw) over a value row; fixed heights keep names level with the score. */
 function Side({
   align,
   label,
