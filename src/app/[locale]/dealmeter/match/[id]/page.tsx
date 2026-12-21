@@ -52,15 +52,15 @@ type Props = {
 };
 
 const CLASSES: Record<string, { color: string; icon: LucideIcon }> = {
-  Diamond: { color: "text-cyan-300", icon: Sword },
-  Archer: { color: "text-green-400", icon: BowArrow },
-  Bard: { color: "text-yellow-400", icon: EighthNote },
+  Diamond: { color: "text-[#55FFFF]", icon: Sword },
+  Archer: { color: "text-[#FFFF55]", icon: BowArrow },
+  Bard: { color: "text-[#FFAA00]", icon: EighthNote },
   Rogue: { color: "text-purple-400", icon: Zap },
   Mage: { color: "text-orange-400", icon: WandSparkles },
   Miner: { color: "text-stone-400", icon: Pickaxe },
   Ghost: { color: "text-zinc-400", icon: Ghost },
-  Hunter: { color: "text-teal-400", icon: Crosshair },
-  Paladin: { color: "text-indigo-300", icon: Shield },
+  Hunter: { color: "text-[#55FF55]", icon: Crosshair },
+  Paladin: { color: "text-[#C77DFF]", icon: Shield },
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -323,7 +323,7 @@ function TeamPanel({
                         [
                           ["hits", p.melee_hits, ""],
                           ["bow", p.bow_shots, ""],
-                          ["tag", p.archer_tags, "text-green-400"],
+                          ["tag", p.archer_tags, "text-[#FFFF55]"],
                           ["selfHeal", p.self_heal, "text-heal"],
                           ["allyHeal", p.ally_heal, "text-heal"],
                           ["enemyHeal", p.enemy_heal, "text-muted"],
