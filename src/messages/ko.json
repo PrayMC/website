@@ -6,7 +6,7 @@
     "newTab": "새 탭에서 열림"
   },
   "home": {
-    "matchHistoryDesc": "전투 통계 확인",
+    "matchHistoryDesc": "매치 통계 확인",
     "discordDesc": "커뮤니티 참여",
     "planetearth": "PlanetEarth",
     "planetearthDesc": "공식 사이트",
@@ -17,8 +17,8 @@
     "backHome": "홈으로"
   },
   "dealmeter": {
-    "noMatches": "기록된 전투가 없습니다.",
-    "searchPlaceholder": "팀, 플레이어, 월드, 매치 ID 검색",
+    "noMatches": "기록된 매치가 없습니다.",
+    "searchPlaceholder": "팀, 플레이어, 맵, 매치 ID 검색",
     "noResults": "검색 결과가 없습니다.",
     "loadError": "매치 기록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
     "draw": "무승부",
@@ -39,13 +39,13 @@
     "enemyHeal": "적 힐",
     "you": "나",
     "noPlayers": "참가 기록 없음",
-    "noKills": "기록된 처치가 없습니다.",
-    "endReason": "{reason, select, SURRENDER {항복} WIPEOUT {전멸} NORMAL {수동 종료} FORCE {강제 종료} TIMEOUT {시간 초과} SHUTDOWN {서버 종료} other {}}",
+    "noKills": "기록된 킬이 없습니다.",
+    "endReason": "{reason, select, SURRENDER {항복} WIPEOUT {전멸} NORMAL {주최자 종료} FORCE {강제 종료} TIMEOUT {시간 초과} SHUTDOWN {서버 종료} other {}}",
     "timeline": "교전 흐름",
     "killEvent": "<a>{actor}</a>님이 <v>{target}</v>님을 처치했습니다",
     "title": "Pray - 매치 기록",
-    "description": "전투 기록과 통계를 확인하세요.",
-    "seriesCount": "{count}판",
+    "description": "매치 기록과 통계를 확인하세요.",
+    "seriesCount": "매치 {count}개",
     "totalKills": "총 킬",
     "seriesNotFound": "시리즈를 찾을 수 없습니다.",
     "winner": "승리",
@@ -55,14 +55,14 @@
     "matchTitle": "Pray - 매치",
     "alive": "생존",
     "killTime": "시간",
-    "sinceStart": "경기 시작 후 {time}",
+    "sinceStart": "매치 시작 후 {time}",
     "weapon": "무기",
     "remaining": "남은 인원",
     "taken": "피격",
     "pots": "포션",
     "selfHeal": "자힐",
-    "gameNo": "{n}경기",
-    "games": "경기 목록"
+    "gameNo": "매치 {n}",
+    "games": "매치 목록"
   },
   "duration": {
     "hour": "시간 ",

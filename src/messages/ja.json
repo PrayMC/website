@@ -6,7 +6,7 @@
     "newTab": "新しいタブで開きます"
   },
   "home": {
-    "matchHistoryDesc": "戦闘統計を確認",
+    "matchHistoryDesc": "マッチ統計を確認",
     "discordDesc": "コミュニティに参加",
     "planetearth": "PlanetEarth",
     "planetearthDesc": "公式サイト",
@@ -17,8 +17,8 @@
     "backHome": "ホームへ戻る"
   },
   "dealmeter": {
-    "noMatches": "記録された戦闘はありません。",
-    "searchPlaceholder": "チーム・プレイヤー・ワールド・マッチIDを検索",
+    "noMatches": "記録されたマッチはありません。",
+    "searchPlaceholder": "チーム・プレイヤー・マップ・マッチIDを検索",
     "noResults": "検索結果がありません。",
     "loadError": "マッチ履歴を読み込めませんでした。しばらくしてからもう一度お試しください。",
     "draw": "引き分け",
@@ -40,12 +40,12 @@
     "you": "自分",
     "noPlayers": "参加記録なし",
     "noKills": "記録されたキルはありません。",
-    "endReason": "{reason, select, SURRENDER {降伏} WIPEOUT {全滅} NORMAL {手動終了} FORCE {強制終了} TIMEOUT {時間切れ} SHUTDOWN {サーバー終了} other {}}",
+    "endReason": "{reason, select, SURRENDER {降伏} WIPEOUT {全滅} NORMAL {主催者終了} FORCE {強制終了} TIMEOUT {時間切れ} SHUTDOWN {サーバー終了} other {}}",
     "timeline": "戦闘の流れ",
     "killEvent": "<a>{actor}</a>が<v>{target}</v>を倒しました",
     "title": "Pray - マッチ履歴",
-    "description": "戦闘記録と統計を確認できます。",
-    "seriesCount": "{count}戦",
+    "description": "マッチ記録と統計を確認できます。",
+    "seriesCount": "{count}マッチ",
     "totalKills": "合計キル",
     "seriesNotFound": "シリーズが見つかりません。",
     "winner": "勝利",
@@ -55,14 +55,14 @@
     "matchTitle": "Pray - マッチ",
     "alive": "生存",
     "killTime": "時間",
-    "sinceStart": "試合開始から {time}",
+    "sinceStart": "マッチ開始から {time}",
     "weapon": "武器",
     "remaining": "残り人数",
     "taken": "被ダメ",
     "pots": "ポット",
     "selfHeal": "自己回復",
-    "gameNo": "第{n}戦",
-    "games": "試合一覧"
+    "gameNo": "マッチ{n}",
+    "games": "マッチ一覧"
   },
   "duration": {
     "hour": "時間",

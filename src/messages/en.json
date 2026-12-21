@@ -6,7 +6,7 @@
     "newTab": "opens in a new tab"
   },
   "home": {
-    "matchHistoryDesc": "View battle statistics",
+    "matchHistoryDesc": "View match statistics",
     "discordDesc": "Join the community",
     "planetearth": "PlanetEarth",
     "planetearthDesc": "Official site",
@@ -18,7 +18,7 @@
   },
   "dealmeter": {
     "noMatches": "No recorded matches.",
-    "searchPlaceholder": "Search team, player, world, or match ID",
+    "searchPlaceholder": "Search team, player, map, or match ID",
     "noResults": "No results found.",
     "loadError": "Failed to load match history. Please try again later.",
     "draw": "Draw",
@@ -40,11 +40,11 @@
     "you": "You",
     "noPlayers": "No participants",
     "noKills": "No kills were recorded.",
-    "endReason": "{reason, select, SURRENDER {Surrender} WIPEOUT {Wipeout} NORMAL {Stopped} FORCE {Force stopped} TIMEOUT {Time limit} SHUTDOWN {Server shutdown} other {}}",
+    "endReason": "{reason, select, SURRENDER {Surrender} WIPEOUT {Wipeout} NORMAL {Stopped by host} FORCE {Force stopped} TIMEOUT {Time limit} SHUTDOWN {Server shutdown} other {}}",
     "timeline": "Fight flow",
     "killEvent": "<a>{actor}</a> killed <v>{target}</v>",
     "title": "Pray - Matches",
-    "description": "View battle records and statistics.",
+    "description": "View match records and statistics.",
     "seriesCount": "{count, plural, one {# match} other {# matches}}",
     "totalKills": "Total kills",
     "seriesNotFound": "Series not found.",
@@ -61,8 +61,8 @@
     "taken": "Taken",
     "pots": "Pots",
     "selfHeal": "Self heal",
-    "gameNo": "Game {n}",
-    "games": "Games"
+    "gameNo": "Match {n}",
+    "games": "Matches"
   },
   "duration": {
     "hour": "h ",
