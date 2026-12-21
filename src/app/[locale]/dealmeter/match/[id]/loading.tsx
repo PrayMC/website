@@ -7,13 +7,13 @@ export default function MatchDetailLoading() {
         <div className="mb-6 sm:mb-8">
           <BackLinkSkeleton />
         </div>
-        {/* The hero, the fight flow, then both teams at 7 players (the most common team size). */}
+        {/* The hero, both teams at 7 players (the most common team size), then the fight flow. */}
         <div className={`${PANEL} h-42 lg:h-36 mb-4 sm:mb-5`} />
-        <div className={`${PANEL} h-84 sm:h-76 mb-4 sm:mb-5`} />
         <div className="grid grid-cols-1 min-[1100px]:grid-cols-2 gap-4 sm:gap-5">
           <div className={`${PANEL} h-118`} />
           <div className={`${PANEL} h-118`} />
         </div>
+        <div className={`${PANEL} h-84 sm:h-76 mt-4 sm:mt-5`} />
       </div>
     </Page>
   );

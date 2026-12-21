@@ -2,7 +2,8 @@
   "navbar": {
     "matchHistory": "Matches",
     "discord": "Discord",
-    "localeSwitcherLabel": "Select language"
+    "localeSwitcherLabel": "Select language",
+    "newTab": "opens in a new tab"
   },
   "home": {
     "matchHistoryDesc": "View battle statistics",
@@ -29,13 +30,17 @@
     "player": "Player",
     "kills": "Kills",
     "deaths": "Deaths",
+    "died": "Died",
     "damage": "DMG",
     "hits": "Hits",
     "bow": "Bow",
     "tag": "Tag",
     "allyHeal": "Ally heal",
     "enemyHeal": "Foe heal",
+    "you": "You",
     "noPlayers": "No participants",
+    "noKills": "No kills were recorded.",
+    "endReason": "{reason, select, SURRENDER {Surrender} WIPEOUT {Wipeout} NORMAL {Stopped} FORCE {Force stopped} TIMEOUT {Time limit} SHUTDOWN {Server shutdown} other {}}",
     "timeline": "Fight flow",
     "killEvent": "<a>{actor}</a> killed <v>{target}</v>",
     "title": "Pray - Matches",
@@ -48,7 +53,6 @@
     "backToSeries": "Back to series",
     "seriesTitle": "Pray - Series",
     "matchTitle": "Pray - Match",
-    "flowInexact": "Counted from recorded kills, so it may differ from who was really alive",
     "alive": "Alive",
     "killTime": "Time",
     "sinceStart": "{time} into the match",

@@ -2,7 +2,8 @@
   "navbar": {
     "matchHistory": "매치 기록",
     "discord": "디스코드",
-    "localeSwitcherLabel": "언어 선택"
+    "localeSwitcherLabel": "언어 선택",
+    "newTab": "새 탭에서 열림"
   },
   "home": {
     "matchHistoryDesc": "전투 통계 확인",
@@ -29,13 +30,17 @@
     "player": "플레이어",
     "kills": "킬",
     "deaths": "사망",
+    "died": "사망",
     "damage": "딜량",
     "hits": "근접",
     "bow": "활",
     "tag": "태그",
     "allyHeal": "아군 힐",
     "enemyHeal": "적 힐",
+    "you": "나",
     "noPlayers": "참가 기록 없음",
+    "noKills": "기록된 처치가 없습니다.",
+    "endReason": "{reason, select, SURRENDER {항복} WIPEOUT {전멸} NORMAL {수동 종료} FORCE {강제 종료} TIMEOUT {시간 초과} SHUTDOWN {서버 종료} other {}}",
     "timeline": "교전 흐름",
     "killEvent": "<a>{actor}</a>님이 <v>{target}</v>님을 처치했습니다",
     "title": "Pray - 매치 기록",
@@ -48,7 +53,6 @@
     "backToSeries": "시리즈로",
     "seriesTitle": "Pray - 시리즈",
     "matchTitle": "Pray - 매치",
-    "flowInexact": "처치 기록으로 계산한 인원이라 실제 생존 인원과 다를 수 있습니다",
     "alive": "생존",
     "killTime": "시간",
     "sinceStart": "경기 시작 후 {time}",

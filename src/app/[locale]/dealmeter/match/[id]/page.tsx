@@ -21,12 +21,15 @@ import {
   parsePage,
   parseSearch,
   parseSessionKey,
+  parsePlayer,
   formatDuration,
   formatDate,
   formatTimeRange,
   getHeadUrl,
+  type MatchDetail,
   type MatchPlayer,
   type SearchParams,
+  type SessionKey,
 } from "@/lib/api";
 import { localeAlternates, ogLocale } from "@/i18n/routing";
 import {
@@ -60,8 +63,9 @@ const CLASSES: Record<string, { color: string; icon: LucideIcon }> = {
   Paladin: { color: "text-indigo-300", icon: Shield },
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, id } = await params;
+  const key = parseSessionKey(await searchParams);
   const t = await getTranslations("dealmeter");
   let match;
   try {
@@ -70,6 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: t("matchTitle") };
   }
   if (!match) notFound();
+  match = inSeriesOrder(match, key);
   const title = `Pray - ${match.team1_name} vs ${match.team2_name} (${match.team1_kills}:${match.team2_kills})`;
   return {
     title,
@@ -106,10 +111,35 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
   }
 
   if (!match) notFound();
+  match = inSeriesOrder(match, key);
 
   const sides = sidesOf(match);
   const players = [...match.team1_players, ...match.team2_players];
   const topDamage = Math.max(1, ...players.map((p) => p.damage));
+  // An unknown reason reads as "" and stays off the line.
+  const ended = t("endReason", { reason: match.end_reason ?? "" });
+  const me = parsePlayer(q);
+  const mine = (p: MatchPlayer) => me !== "" && p.player_name.toLowerCase() === me;
+  const panels = [
+    <TeamPanel
+      key={1}
+      teamName={match.team1_name}
+      players={match.team1_players}
+      won={sides[0].won}
+      team={1}
+      topDamage={topDamage}
+      mine={mine}
+    />,
+    <TeamPanel
+      key={2}
+      teamName={match.team2_name}
+      players={match.team2_players}
+      won={sides[1].won}
+      team={2}
+      topDamage={topDamage}
+      mine={mine}
+    />,
+  ];
 
   return (
     <Page>
@@ -125,33 +155,36 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
               {formatTimeRange(match.started_at, match.ended_at, locale)}
             </span>
             <span>{formatDuration(match.duration_ms, td)}</span>
+            {ended && <span>{ended}</span>}
             {match.world_name && <span>{match.world_name}</span>}
           </>
         }
         sides={sides}
       />
 
-      <Flow match={match} />
-
+      {/* Stacked, the reader's team comes first; side by side, team 1 keeps the hero's left. */}
       <div className="grid grid-cols-1 min-[1100px]:grid-cols-2 gap-4 sm:gap-5">
-        <TeamPanel
-          teamName={match.team1_name}
-          players={match.team1_players}
-          won={sides[0].won}
-          team={1}
-          topDamage={topDamage}
-        />
-        <TeamPanel
-          teamName={match.team2_name}
-          players={match.team2_players}
-          won={sides[1].won}
-          team={2}
-          topDamage={topDamage}
-        />
+        {match.team2_players.some(mine) ? panels.toReversed() : panels}
       </div>
+
+      <Flow match={match} />
     </Page>
   );
 }
+
+// From a series, its first team keeps the left and team 1's red, as on the row that linked here.
+const inSeriesOrder = (m: MatchDetail, key: SessionKey | null): MatchDetail =>
+  key && m.team2_name.toLowerCase() === key.team1.toLowerCase()
+    ? {
+        ...m,
+        team1_name: m.team2_name,
+        team2_name: m.team1_name,
+        team1_kills: m.team2_kills,
+        team2_kills: m.team1_kills,
+        team1_players: m.team2_players,
+        team2_players: m.team1_players,
+      }
+    : m;
 
 const CELL = "py-2.5 px-1 sm:px-2 text-center text-[13px] sm:text-sm";
 const whole = (n: number | null) => (n === null ? "—" : Math.round(n));
@@ -162,12 +195,14 @@ function TeamPanel({
   won,
   team,
   topDamage,
+  mine,
 }: {
   teamName: string;
   players: MatchPlayer[];
   won: boolean;
   team: 1 | 2;
   topDamage: number;
+  mine: (p: MatchPlayer) => boolean;
 }) {
   const t = useTranslations("dealmeter");
   const tc = useTranslations("classLabels");
@@ -180,7 +215,7 @@ function TeamPanel({
   const columns = ["player", "kills", "damage", "taken", "pots"] as const;
 
   return (
-    <section className={`${PANEL} overflow-hidden`}>
+    <section className={`${PANEL} overflow-hidden ${team === 1 ? "min-[1100px]:order-first" : ""}`}>
       <div
         className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 sm:px-4.5 py-3.5 border-b ${accentBorder} ${accentBg}`}
       >
@@ -193,7 +228,7 @@ function TeamPanel({
             {t("damage")} <b className="text-zinc-100">{totalDamage.toLocaleString()}</b>
           </span>
           <span>
-            {t("pots")} <b className="text-pink-400">{totalPots.toLocaleString()}</b>
+            {t("pots")} <b className="text-heal">{totalPots.toLocaleString()}</b>
           </span>
         </div>
       </div>
@@ -231,13 +266,14 @@ function TeamPanel({
             )}
             {players.map((p) => {
               const known = Object.hasOwn(CLASSES, p.class_name);
-              const cls = known ? CLASSES[p.class_name] : { color: "text-zinc-500", icon: User };
+              const cls = known ? CLASSES[p.class_name] : { color: "text-muted", icon: User };
               return (
                 <PlayerRow
                   key={p.id}
                   columns={columns.length}
                   name={p.player_name}
-                  deadLabel={p.deaths > 0 ? t("deaths") : undefined}
+                  meLabel={mine(p) ? t("you") : undefined}
+                  deadLabel={p.deaths > 0 ? t("died") : undefined}
                   avatar={
                     // Empty-alt image renders nothing on failure, revealing the icon behind it.
                     <div className="relative shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-zinc-800 overflow-hidden">
@@ -254,14 +290,14 @@ function TeamPanel({
                     </div>
                   }
                   sub={
-                    <div className={`flex items-center gap-1 text-[11px] ${cls.color}`}>
+                    <div className={`flex items-center gap-1 min-w-0 text-[11px] ${cls.color}`}>
                       <cls.icon className="shrink-0 w-3 h-3" aria-hidden />
                       <span className="truncate">{known ? tc(p.class_name) : p.class_name}</span>
                     </div>
                   }
                   cells={
                     <>
-                      <td className={`${CELL} font-bold ${p.kills ? "text-win" : "text-muted"}`}>
+                      <td className={`${CELL} font-bold ${p.kills ? "" : "text-muted"}`}>
                         {p.kills}
                       </td>
                       <td className={CELL}>
@@ -278,7 +314,7 @@ function TeamPanel({
                         </div>
                       </td>
                       <td className={CELL}>{whole(p.damage_taken)}</td>
-                      <td className={`${CELL} font-bold text-pink-400`}>{whole(p.splash_heal)}</td>
+                      <td className={`${CELL} font-bold text-heal`}>{whole(p.splash_heal)}</td>
                     </>
                   }
                   detail={
@@ -288,14 +324,20 @@ function TeamPanel({
                           ["hits", p.melee_hits, ""],
                           ["bow", p.bow_shots, ""],
                           ["tag", p.archer_tags, "text-green-400"],
-                          ["selfHeal", p.self_heal, "text-pink-400"],
-                          ["allyHeal", p.ally_heal, "text-pink-400"],
+                          ["selfHeal", p.self_heal, "text-heal"],
+                          ["allyHeal", p.ally_heal, "text-heal"],
                           ["enemyHeal", p.enemy_heal, "text-muted"],
+                          // The struck name says the player died; only a repeat death needs a count.
+                          ...(p.deaths > 1 ? ([["deaths", p.deaths, ""]] as const) : []),
                         ] as const
                       ).map(([key, value, color]) => (
                         <div key={key}>
                           <dt className="text-[11px] text-muted">{t(key)}</dt>
-                          <dd className={`text-base font-bold ${color}`}>{whole(value)}</dd>
+                          <dd
+                            className={`text-base font-bold ${value === null ? "text-muted" : color}`}
+                          >
+                            {whole(value)}
+                          </dd>
                         </div>
                       ))}
                     </dl>

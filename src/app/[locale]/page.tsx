@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ChartColumn, Globe } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChartColumn, Globe } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link, DISCORD_INVITE, localeAlternates } from "@/i18n/routing";
 import DiscordIcon from "../discord-icon";
@@ -25,7 +25,8 @@ export default async function HomePage() {
       <div className="flex flex-col items-center text-center mb-16 sm:mb-20">
         <img
           src="/logo-lg.webp"
-          alt="Pray"
+          // The h1 below names the page; a second "Pray" would be read twice.
+          alt=""
           width={576}
           height={576}
           decoding="async"
@@ -47,14 +48,14 @@ export default async function HomePage() {
           icon={DiscordIcon}
           title={tn("discord")}
           desc={t("discordDesc")}
-          external
+          external={tn("newTab")}
         />
         <NavCard
           href="https://planetearth.kr"
           icon={Globe}
           title={t("planetearth")}
           desc={t("planetearthDesc")}
-          external
+          external={tn("newTab")}
         />
       </div>
     </main>
@@ -72,8 +73,10 @@ function NavCard({
   icon: React.ComponentType<{ className: string }>;
   title: string;
   desc: string;
-  external?: boolean;
+  /** Set for links that open in a new tab: the hint screen readers hear. */
+  external?: string;
 }) {
+  const Arrow = external ? ArrowUpRight : ArrowRight;
   const inner = (
     <div className="bg-zinc-900 p-5 flex items-center gap-3.5 hover:bg-zinc-800/80 transition-colors">
       <div className="text-zinc-400">
@@ -83,7 +86,8 @@ function NavCard({
         <div className="text-sm font-semibold text-zinc-200">{title}</div>
         <div className="text-xs text-muted">{desc}</div>
       </div>
-      <ArrowRight className="ml-auto w-4 h-4 shrink-0 text-zinc-500" />
+      {external && <span className="sr-only"> ({external})</span>}
+      <Arrow className="ml-auto w-4 h-4 shrink-0 text-zinc-500" />
     </div>
   );
 

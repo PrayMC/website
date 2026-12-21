@@ -23,6 +23,11 @@ export function parseSearch(q: SearchParams) {
   return text(q.search);
 }
 
+/** `?p=`: the player a result link was sent to, matched against names case-insensitively. */
+export function parsePlayer(q: SearchParams) {
+  return text(q.p).toLowerCase();
+}
+
 export function parsePage(q: SearchParams) {
   return Math.min(MAX_PAGE, Math.max(1, parseInt(first(q.page), 10) || 1));
 }
@@ -46,6 +51,8 @@ export interface MatchSummary {
   duration_ms: number | string;
   started_at: string;
   ended_at: string;
+  /** How the plugin stopped the match: SURRENDER, WIPEOUT, NORMAL (owner's stop), FORCE, TIMEOUT or SHUTDOWN. */
+  end_reason: string | null;
 }
 
 export interface MatchSession {

@@ -5,12 +5,15 @@
   --color-foreground: #ededed;
   --color-brand: #b9d9fb;
   --color-brand-hover: #d0e5fd;
+  --color-brand-dusk: #d0c4f7;
   /* Metadata and secondary text: the dimmest gray that still clears 4.5:1 on zinc-900 panels and timeline rows. */
   --color-muted: oklch(64% 0.016 286);
   /* Red and blue only ever mean team 1 and team 2; amber only marks the winner. */
   --color-team-1: oklch(70.4% 0.191 22.216);
   --color-team-2: oklch(70.7% 0.165 254.624);
   --color-win: oklch(82.8% 0.189 84.429);
+  /* Pink only ever means healing: pots and heal stats. */
+  --color-heal: oklch(71.8% 0.202 349.761);
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
@@ -38,7 +41,7 @@ body {
 }
 
 .pray-gradient-border {
-  @apply bg-linear-to-r from-brand to-[#d0c4f7];
+  @apply bg-linear-to-r from-brand to-brand-dusk;
 }
 
 @media (min-width: 640px) {
@@ -55,6 +58,6 @@ body {
   }
   ::-webkit-scrollbar-thumb {
     background: var(--color-zinc-800);
-    border-radius: 3px;
+    border-radius: 9999px;
   }
 }

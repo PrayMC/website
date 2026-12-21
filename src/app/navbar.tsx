@@ -19,7 +19,6 @@ export default async function Navbar() {
               alt=""
               width={36}
               height={36}
-              loading="lazy"
               decoding="async"
               className="w-9 h-9 shrink-0"
             />
@@ -35,7 +34,7 @@ export default async function Navbar() {
               href={DISCORD_INVITE}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("discord")}
+              aria-label={`${t("discord")} (${t("newTab")})`}
               className={NAV_LINK}
             >
               <DiscordIcon className="w-4 h-4" />

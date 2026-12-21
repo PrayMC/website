@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 export default function PlayerRow({
   avatar,
   name,
+  meLabel,
   deadLabel,
   sub,
   cells,
@@ -14,18 +15,20 @@ export default function PlayerRow({
 }: {
   avatar: ReactNode;
   name: string;
+  meLabel?: string;
   deadLabel?: string;
   sub: ReactNode;
   cells: ReactNode;
   detail: ReactNode;
   columns: number;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(meLabel));
+  const tint = meLabel ? "bg-white/[0.04]" : "";
   return (
     <>
       <tr
         onClick={() => setOpen(!open)}
-        className="cursor-pointer hover:bg-zinc-800/30 transition-colors"
+        className={`cursor-pointer hover:bg-zinc-800/30 transition-colors ${tint}`}
       >
         <th scope="row" className="py-2.5 px-1 sm:px-2 text-left font-normal">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -38,7 +41,8 @@ export default function PlayerRow({
                 className="flex items-center gap-1 max-w-full text-sm font-semibold text-zinc-200 cursor-pointer"
               >
                 <span
-                  className={`truncate ${deadLabel ? "relative text-zinc-400 after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-zinc-300" : ""}`}
+                  title={name}
+                  className={`truncate ${deadLabel ? "text-zinc-400 line-through decoration-zinc-300 decoration-[1.5px]" : ""}`}
                 >
                   {name}
                 </span>
@@ -47,14 +51,22 @@ export default function PlayerRow({
                   className={`shrink-0 w-3.5 h-3.5 text-muted transition-transform ${open ? "rotate-90" : ""}`}
                 />
               </button>
-              {sub}
+              {/* On the class line, not the name's: a phone's name column has no width to spare. */}
+              <div className="flex items-center gap-1.5">
+                {meLabel && (
+                  <span className="shrink-0 rounded-full bg-zinc-200 px-1.5 text-[11px] leading-4 font-bold text-zinc-900">
+                    {meLabel}
+                  </span>
+                )}
+                {sub}
+              </div>
             </div>
           </div>
         </th>
         {cells}
       </tr>
       <tr hidden={!open}>
-        <td colSpan={columns} className="bg-white/[0.02]">
+        <td colSpan={columns} className={tint || "bg-white/[0.02]"}>
           {detail}
         </td>
       </tr>

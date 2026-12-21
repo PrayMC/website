@@ -33,6 +33,17 @@ export default function Markers({ marks, children }: { marks: Mark[]; children: 
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [pinned]);
+  // The card covers the plot, so Esc closes it without moving the pointer or focus (WCAG 1.4.13).
+  useEffect(() => {
+    if (open === null) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setHover(null);
+      setPinned(null);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
   return (
     <div className="pt-9 pl-7 pr-4 pb-8 text-xs text-muted tabular-nums">
       <div className="relative h-44">

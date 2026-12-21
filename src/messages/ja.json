@@ -2,7 +2,8 @@
   "navbar": {
     "matchHistory": "マッチ履歴",
     "discord": "Discord",
-    "localeSwitcherLabel": "言語を選択"
+    "localeSwitcherLabel": "言語を選択",
+    "newTab": "新しいタブで開きます"
   },
   "home": {
     "matchHistoryDesc": "戦闘統計を確認",
@@ -29,13 +30,17 @@
     "player": "プレイヤー",
     "kills": "キル",
     "deaths": "デス",
+    "died": "死亡",
     "damage": "ダメージ",
     "hits": "ヒット",
     "bow": "弓",
     "tag": "タグ",
     "allyHeal": "味方回復",
     "enemyHeal": "敵回復",
+    "you": "自分",
     "noPlayers": "参加記録なし",
+    "noKills": "記録されたキルはありません。",
+    "endReason": "{reason, select, SURRENDER {降伏} WIPEOUT {全滅} NORMAL {手動終了} FORCE {強制終了} TIMEOUT {時間切れ} SHUTDOWN {サーバー終了} other {}}",
     "timeline": "戦闘の流れ",
     "killEvent": "<a>{actor}</a>が<v>{target}</v>を倒しました",
     "title": "Pray - マッチ履歴",
@@ -48,7 +53,6 @@
     "backToSeries": "シリーズに戻る",
     "seriesTitle": "Pray - シリーズ",
     "matchTitle": "Pray - マッチ",
-    "flowInexact": "キル記録から計算した人数のため、実際の生存人数と異なる場合があります",
     "alive": "生存",
     "killTime": "時間",
     "sinceStart": "試合開始から {time}",

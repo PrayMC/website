@@ -2,7 +2,8 @@
   "navbar": {
     "matchHistory": "对战记录",
     "discord": "Discord",
-    "localeSwitcherLabel": "选择语言"
+    "localeSwitcherLabel": "选择语言",
+    "newTab": "在新标签页中打开"
   },
   "home": {
     "matchHistoryDesc": "查看战斗统计",
@@ -29,13 +30,17 @@
     "player": "玩家",
     "kills": "击杀",
     "deaths": "死亡",
+    "died": "死亡",
     "damage": "伤害",
     "hits": "命中",
     "bow": "弓",
     "tag": "标记",
     "allyHeal": "队友治疗",
     "enemyHeal": "敌方治疗",
+    "you": "你",
     "noPlayers": "无参战记录",
+    "noKills": "没有记录到击杀。",
+    "endReason": "{reason, select, SURRENDER {投降} WIPEOUT {全灭} NORMAL {手动结束} FORCE {强制结束} TIMEOUT {超时} SHUTDOWN {服务器关闭} other {}}",
     "timeline": "战况走势",
     "killEvent": "<a>{actor}</a> 击杀了 <v>{target}</v>",
     "title": "Pray - 对战记录",
@@ -48,7 +53,6 @@
     "backToSeries": "返回系列赛",
     "seriesTitle": "Pray - 系列赛",
     "matchTitle": "Pray - 对局",
-    "flowInexact": "人数根据击杀记录计算，可能与实际存活人数不符",
     "alive": "存活",
     "killTime": "时间",
     "sinceStart": "开局后 {time}",

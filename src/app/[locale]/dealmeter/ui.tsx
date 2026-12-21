@@ -177,7 +177,11 @@ export function Hero({ meta, sides: [a, b] }: { meta: ReactNode; sides: [Side, S
           {b.won && <WinnerMark hero />}
         </div>
       </div>
-      {draw && <span className="sr-only">{t("draw")}</span>}
+      {draw && (
+        <p className="text-[13px] font-black tracking-widest text-zinc-300 lg:text-center">
+          {t("draw")}
+        </p>
+      )}
     </section>
   );
 }
