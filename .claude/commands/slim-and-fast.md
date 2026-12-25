@@ -55,7 +55,7 @@ PrayMC 웹사이트(Next.js 16 App Router + next-intl + Tailwind 4, OpenNext로 
 1. `src/app/[locale]/layout.tsx`의 `force-dynamic`: CSP nonce(아직 Report-Only) 때문에 홈을 포함한 전 페이지가 요청마다 워커에서 SSR된다. 정적이나 ISR로 돌릴 수 있는 페이지와 CSP 대안(해시, nonce 적용 범위 축소)을 비교해. 보안 트레이드오프라 사용자 승인 필수.
 2. `open-next.config.ts`가 기본값이라 OpenNext incremental cache가 없고 `revalidate`가 no-op이다. `src/lib/api.ts`는 Workers Cache API로 직접 캐시한다. 현 방식 유지 vs OpenNext 캐시(R2/KV, static assets cache) 비교. 새 Cloudflare 리소스가 필요하면 사용자 승인.
 3. `NextIntlClientProvider`가 전체 메시지를 클라이언트로 보낸다. 클라이언트 컴포넌트는 `locale-switcher.tsx`, `timeline.tsx` 두 개뿐이다. 필요한 메시지만 넘기기.
-4. API 호출이 공용 인터넷을 거친다 (WAF 때문에 `User-Agent` 지정). API 워커(`../DealMeter-Pray`)가 같은 Cloudflare 계정이면 Service Binding으로 홉을 없앨 수 있다. 다른 레포를 건드리므로 제안만 해.
+4. API 호출이 공용 인터넷을 거친다 (WAF 때문에 `User-Agent` 지정). API 워커(`../DealMeter`)가 같은 Cloudflare 계정이면 Service Binding으로 홉을 없앨 수 있다. 다른 레포를 건드리므로 제안만 해.
 5. `images.unoptimized`, `logo-lg.png`(61KB) vs `logo-lg.webp`(9KB): 실제 사용처와 LCP 영향.
 6. 보안 헤더가 `next.config.ts`의 `headers()`와 `public/_headers`에 중복된다. 워커 응답과 정적 에셋 응답에 각각 필요한지 확인한 뒤에만 합치거나 지워.
 7. `wrangler.toml`: `[limits] memory_mb` 유효성, Smart Placement, 정적 에셋 캐시 헤더.
